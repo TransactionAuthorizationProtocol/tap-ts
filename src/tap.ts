@@ -1601,7 +1601,7 @@ export interface Settle extends TapMessageObject<"Settle"> {
  * Reject Code
  * Machine-readable reason on a Reject: an ISO 20022 ExternalStatusReason1Code
  * value from the TAIP-4 code table. Only listed codes may be sent; a receiver
- * treats a code it does not recognise as absent.
+ * skips a code it does not recognise.
  *
  * @see {@link https://github.com/TransactionAuthorizationProtocol/TAIPs/blob/main/TAIPs/taip-4.md | TAIP-4: Authorization Flow}
  * @see {@link https://www.iso20022.org/catalogue-messages/additional-content-messages/external-code-sets | ISO 20022 External Code Sets}
@@ -1642,17 +1642,17 @@ export interface Reject extends TapMessageObject<"Reject"> {
   reason?: string;
 
   /**
-   * Optional machine-readable reason for rejection
+   * Optional machine-readable reasons for rejection, most important first
    * What a receiving agent acts on; `reason` stays for people.
    */
-  code?: RejectCode;
+  codes?: RejectCode[];
 
   /**
-   * Optional list of every machine-readable reason, most important first
-   * Sent when there is more than one reason; `code` is then its first entry,
-   * so a receiver that reads only `code` still gets the main reason.
+   * One machine-readable reason, from an agent on the earlier TAIP-4
+   * Read it as `codes` with that one entry.
+   * @deprecated Never send it; send `codes`.
    */
-  codes?: RejectCode[];
+  code?: RejectCode;
 }
 
 /**

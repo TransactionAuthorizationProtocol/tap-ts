@@ -5,13 +5,12 @@ All notable changes to the TypeScript package are documented in this file.
 ## [Unreleased]
 
 ### Added
-- **TAIP-4 Reject `code`**: `Reject.code`, an optional machine-readable reason next to `reason`, typed as `RejectCode`
-  - Values are ISO 20022 `ExternalStatusReason1Code` codes from the TAIP-4 code table; `"AC03"` (the rejecting agent does not hold the settlement address) and `"BE01"` (the party details do not match the rejecting agent's customer)
-  - `RejectCode` lists only the codes that may be sent; `RejectSchema` checks the format alone (four uppercase letters or digits), so a received code that is not listed still validates and can be ignored
-  - `arbitraries.messageBodies.reject` sometimes generates a `code`
-- **TAIP-4 Reject `codes`**: `Reject.codes`, every reason code when there is more than one, most important first
-  - `code` must be its first entry; `RejectSchema` refuses a `codes` that breaks this or repeats a code
-- **TAIP-4 Reject codes** `"AC02"`, `"AC04"`, `"AGNT"`, `"AM03"`, `"CUST"`, `"MS03"`, `"NOAS"` and `"RR04"` in `RejectCode`
+- **TAIP-4 Reject `codes`**: `Reject.codes`, every machine-readable reason, most important first, typed as `RejectCode[]`
+  - Values are ISO 20022 `ExternalStatusReason1Code` codes from the TAIP-4 code table: `AC03`, `BE01`, `AC02`, `AC04`, `AGNT`, `AM03`, `CUST`, `MS03`, `NOAS`, `RR04`
+  - `RejectCode` lists only the codes that may be sent; `RejectSchema` checks the format alone (four uppercase letters or digits), so a received code that is not listed still validates and can be skipped
+  - `RejectSchema` refuses an empty `codes` or one that repeats a code
+  - `Reject.code` (deprecated) is a single code from an agent on the earlier TAIP-4; `RejectSchema` accepts it alone and refuses it next to `codes`
+  - `arbitraries.messageBodies.reject` sometimes generates `codes`
 
 ## [2.0.0] - 2026-05-01
 

@@ -1314,74 +1314,55 @@ describe('Edge Cases and Error Handling', () => {
     }
   });
 });
-describe('Reject code', () => {
-  const body = (code?: string) => ({
+describe('Reject codes', () => {
+  const body = (extra: Record<string, unknown>) => ({
     "@context": "https://tap.rsvp/schema/1.0",
     "@type": "Reject",
-    reason: "Blockchain address is not ours",
-    ...(code === undefined ? {} : { code }),
+    reason: "Beneficiary name mismatch; Asset not supported",
+    ...extra,
   });
 
   it.each(["AC03", "BE01", "AC02", "AC04", "AGNT", "AM03", "CUST", "MS03", "NOAS", "RR04"] as const)('accepts the listed ISO 20022 code %s', (code) => {
-    expect(RejectSchema.safeParse(body(code)).success).toBe(true);
+    expect(RejectSchema.safeParse(body({ codes: [code] })).success).toBe(true);
   });
 
-  it('accepts a Reject without a code', () => {
-    expect(RejectSchema.safeParse(body()).success).toBe(true);
+  it('accepts several codes, and a Reject without any', () => {
+    expect(RejectSchema.safeParse(body({ codes: ["BE01", "AM03"] })).success).toBe(true);
+    expect(RejectSchema.safeParse(body({})).success).toBe(true);
   });
 
-  it('accepts a well-formed code it does not list, so a receiver can ignore it', () => {
-    expect(RejectSchema.safeParse(body("ZZ99")).success).toBe(true);
+  it('accepts a well-formed code it does not list, so a receiver can skip it', () => {
+    expect(RejectSchema.safeParse(body({ codes: ["BE01", "ZZ99"] })).success).toBe(true);
   });
 
-  it('rejects a code that is not a four-character ISO 20022 code', () => {
-    for (const code of ["ac03", "AC003", "address-not-ours", ""]) {
-      expect(RejectSchema.safeParse(body(code)).success, code).toBe(false);
+  it('accepts a lone code from an agent on the earlier TAIP-4', () => {
+    expect(RejectSchema.safeParse(body({ code: "AC03" })).success).toBe(true);
+  });
+
+  it('rejects code sent next to codes', () => {
+    expect(RejectSchema.safeParse(body({ code: "BE01", codes: ["BE01", "AM03"] })).success).toBe(false);
+  });
+
+  it('rejects an empty, repeated or malformed codes list', () => {
+    for (const codes of [[], ["BE01", "BE01"], ["BE01", "asset-not-supported"], ["ac03"], ["AC003"], [""]]) {
+      expect(RejectSchema.safeParse(body({ codes })).success, JSON.stringify(codes)).toBe(false);
     }
   });
 
-  it('types code to the listed values only', () => {
+  it('types codes to the listed values only', () => {
     const ok: Reject = {
       "@context": "https://tap.rsvp/schema/1.0",
       "@type": "Reject",
       reason: "Blockchain address is not ours",
-      code: "AC03",
+      codes: ["AC03"],
     };
     const bad: Reject = {
       "@context": "https://tap.rsvp/schema/1.0",
       "@type": "Reject",
       reason: "r",
       // @ts-expect-error — only codes in RejectCode may be sent
-      code: "AC99",
+      codes: ["AC99"],
     };
-    expect([ok.code, bad.code]).toEqual(["AC03", "AC99"]);
-  });
-});
-describe('Reject codes', () => {
-  const body = (code: string | undefined, codes: string[]) => ({
-    "@context": "https://tap.rsvp/schema/1.0",
-    "@type": "Reject",
-    reason: "Beneficiary name mismatch; Asset not supported",
-    ...(code === undefined ? {} : { code }),
-    codes,
-  });
-
-  it('accepts codes whose first entry is code', () => {
-    expect(RejectSchema.safeParse(body("BE01", ["BE01", "AM03"])).success).toBe(true);
-  });
-
-  it('accepts a well-formed entry it does not list, so a receiver can skip it', () => {
-    expect(RejectSchema.safeParse(body("BE01", ["BE01", "ZZ99"])).success).toBe(true);
-  });
-
-  it('rejects codes without code, or with a code that is not its first entry', () => {
-    expect(RejectSchema.safeParse(body(undefined, ["BE01", "AM03"])).success).toBe(false);
-    expect(RejectSchema.safeParse(body("AM03", ["BE01", "AM03"])).success).toBe(false);
-  });
-
-  it('rejects an empty, repeated or malformed codes list', () => {
-    expect(RejectSchema.safeParse(body("BE01", [])).success).toBe(false);
-    expect(RejectSchema.safeParse(body("BE01", ["BE01", "BE01"])).success).toBe(false);
-    expect(RejectSchema.safeParse(body("BE01", ["BE01", "asset-not-supported"])).success).toBe(false);
+    expect([ok.codes, bad.codes]).toEqual([["AC03"], ["AC99"]]);
   });
 });
