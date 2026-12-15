@@ -1610,7 +1610,23 @@ export type RejectCode =
   /** InvalidCreditorAccountNumber: the rejecting agent does not hold the transaction's settlement address. */
   | "AC03"
   /** InconsistentWithEndCustomer: the party details do not match the rejecting agent's records for its customer, such as a beneficiary name that does not match the account holder. */
-  | "BE01";
+  | "BE01"
+  /** InvalidDebtorAccountNumber: the originating side does not hold the source address the transaction names. */
+  | "AC02"
+  /** ClosedAccountNumber: the address is no longer in use. */
+  | "AC04"
+  /** IncorrectAgent: the rejecting agent is not a participant in this transaction. */
+  | "AGNT"
+  /** NotAllowedCurrency: the rejecting agent does not accept the asset. */
+  | "AM03"
+  /** RequestedByCustomer: the originator's customer asked to stop the transaction. */
+  | "CUST"
+  /** NotSpecifiedReasonAgentGenerated: the rejecting agent gives no reason. */
+  | "MS03"
+  /** NoAnswerFromCustomer: the counterparty did not answer in time. */
+  | "NOAS"
+  /** RegulatoryReason: a regulatory or compliance reason the rejecting agent does not describe further. */
+  | "RR04";
 
 /**
  * Rejection Message
@@ -1630,6 +1646,13 @@ export interface Reject extends TapMessageObject<"Reject"> {
    * What a receiving agent acts on; `reason` stays for people.
    */
   code?: RejectCode;
+
+  /**
+   * Optional list of every machine-readable reason, most important first
+   * Sent when there is more than one reason; `code` is then its first entry,
+   * so a receiver that reads only `code` still gets the main reason.
+   */
+  codes?: RejectCode[];
 }
 
 /**

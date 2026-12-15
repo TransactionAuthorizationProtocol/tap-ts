@@ -265,8 +265,12 @@ export const RejectSchema = TapMessageObjectSchema.merge(z.object({
   reason: z.string(),
   // Format only, not the RejectCode list: a receiver ignores a code it does
   // not recognise rather than refusing the message.
-  code: z.string().regex(/^[A-Z0-9]{4}$/).optional()
-}));
+  code: z.string().regex(/^[A-Z0-9]{4}$/).optional(),
+  codes: z.array(z.string().regex(/^[A-Z0-9]{4}$/)).min(1).optional()
+})).refine(
+  (b) => b.codes === undefined || (b.code === b.codes[0] && new Set(b.codes).size === b.codes.length),
+  { message: "code must be the first entry of codes, and codes must not repeat a code", path: ["codes"] }
+);
 
 /** Cancel message body validator */
 export const CancelSchema = TapMessageObjectSchema.merge(z.object({

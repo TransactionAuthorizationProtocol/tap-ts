@@ -9,6 +9,9 @@ All notable changes to the TypeScript package are documented in this file.
   - Values are ISO 20022 `ExternalStatusReason1Code` codes from the TAIP-4 code table; `"AC03"` (the rejecting agent does not hold the settlement address) and `"BE01"` (the party details do not match the rejecting agent's customer)
   - `RejectCode` lists only the codes that may be sent; `RejectSchema` checks the format alone (four uppercase letters or digits), so a received code that is not listed still validates and can be ignored
   - `arbitraries.messageBodies.reject` sometimes generates a `code`
+- **TAIP-4 Reject `codes`**: `Reject.codes`, every reason code when there is more than one, most important first
+  - `code` must be its first entry; `RejectSchema` refuses a `codes` that breaks this or repeats a code
+- **TAIP-4 Reject codes** `"AC02"`, `"AC04"`, `"AGNT"`, `"AM03"`, `"CUST"`, `"MS03"`, `"NOAS"` and `"RR04"` in `RejectCode`
 
 ## [2.0.0] - 2026-05-01
 

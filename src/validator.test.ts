@@ -1322,7 +1322,7 @@ describe('Reject code', () => {
     ...(code === undefined ? {} : { code }),
   });
 
-  it.each(["AC03", "BE01"] as const)('accepts the listed ISO 20022 code %s', (code) => {
+  it.each(["AC03", "BE01", "AC02", "AC04", "AGNT", "AM03", "CUST", "MS03", "NOAS", "RR04"] as const)('accepts the listed ISO 20022 code %s', (code) => {
     expect(RejectSchema.safeParse(body(code)).success).toBe(true);
   });
 
@@ -1331,7 +1331,7 @@ describe('Reject code', () => {
   });
 
   it('accepts a well-formed code it does not list, so a receiver can ignore it', () => {
-    expect(RejectSchema.safeParse(body("AC04")).success).toBe(true);
+    expect(RejectSchema.safeParse(body("ZZ99")).success).toBe(true);
   });
 
   it('rejects a code that is not a four-character ISO 20022 code', () => {
@@ -1355,5 +1355,33 @@ describe('Reject code', () => {
       code: "AC99",
     };
     expect([ok.code, bad.code]).toEqual(["AC03", "AC99"]);
+  });
+});
+describe('Reject codes', () => {
+  const body = (code: string | undefined, codes: string[]) => ({
+    "@context": "https://tap.rsvp/schema/1.0",
+    "@type": "Reject",
+    reason: "Beneficiary name mismatch; Asset not supported",
+    ...(code === undefined ? {} : { code }),
+    codes,
+  });
+
+  it('accepts codes whose first entry is code', () => {
+    expect(RejectSchema.safeParse(body("BE01", ["BE01", "AM03"])).success).toBe(true);
+  });
+
+  it('accepts a well-formed entry it does not list, so a receiver can skip it', () => {
+    expect(RejectSchema.safeParse(body("BE01", ["BE01", "ZZ99"])).success).toBe(true);
+  });
+
+  it('rejects codes without code, or with a code that is not its first entry', () => {
+    expect(RejectSchema.safeParse(body(undefined, ["BE01", "AM03"])).success).toBe(false);
+    expect(RejectSchema.safeParse(body("AM03", ["BE01", "AM03"])).success).toBe(false);
+  });
+
+  it('rejects an empty, repeated or malformed codes list', () => {
+    expect(RejectSchema.safeParse(body("BE01", [])).success).toBe(false);
+    expect(RejectSchema.safeParse(body("BE01", ["BE01", "BE01"])).success).toBe(false);
+    expect(RejectSchema.safeParse(body("BE01", ["BE01", "asset-not-supported"])).success).toBe(false);
   });
 });
