@@ -6,7 +6,7 @@ All notable changes to the TypeScript package are documented in this file.
 
 ### Added
 - **TAIP-4 Reject `codes`**: `Reject.codes`, every machine-readable reason, most important first, typed as `RejectCode[]`
-  - Values are ISO 20022 `ExternalStatusReason1Code` codes from the TAIP-4 code table: `AC03`, `BE01`, `AC02`, `AC04`, `AGNT`, `AM03`, `CUST`, `MS03`, `NOAS`, `RR04`
+  - Values are ISO 20022 `ExternalStatusReason1Code` codes from the TAIP-4 code table: `AC03`, `BE01`, `AC02`, `AC04`, `AGNT`, `AM03`, `CUST`, `MS03`, `AB06`, `RR04`
   - `RejectCode` lists only the codes that may be sent; `RejectSchema` checks the format alone (four uppercase letters or digits), so a received code that is not listed still validates and can be skipped
   - `RejectSchema` refuses an empty `codes` or one that repeats a code
   - `Reject.code` (deprecated) is a single code from an agent on the earlier TAIP-4; `RejectSchema` accepts it alone and refuses it next to `codes`

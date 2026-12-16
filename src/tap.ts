@@ -1623,8 +1623,8 @@ export type RejectCode =
   | "CUST"
   /** NotSpecifiedReasonAgentGenerated: the rejecting agent gives no reason. */
   | "MS03"
-  /** NoAnswerFromCustomer: the counterparty did not answer in time. */
-  | "NOAS"
+  /** TimeoutInstructedAgent: another agent did not answer the rejecting agent in time. */
+  | "AB06"
   /** RegulatoryReason: a regulatory or compliance reason the rejecting agent does not describe further. */
   | "RR04";
 

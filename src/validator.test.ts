@@ -1322,7 +1322,7 @@ describe('Reject codes', () => {
     ...extra,
   });
 
-  it.each(["AC03", "BE01", "AC02", "AC04", "AGNT", "AM03", "CUST", "MS03", "NOAS", "RR04"] as const)('accepts the listed ISO 20022 code %s', (code) => {
+  it.each(["AC03", "BE01", "AC02", "AC04", "AGNT", "AM03", "CUST", "MS03", "AB06", "RR04"] as const)('accepts the listed ISO 20022 code %s', (code) => {
     expect(RejectSchema.safeParse(body({ codes: [code] })).success).toBe(true);
   });
 
