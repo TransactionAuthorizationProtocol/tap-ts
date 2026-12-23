@@ -1598,6 +1598,37 @@ export interface Settle extends TapMessageObject<"Settle"> {
 }
 
 /**
+ * Reject Code
+ * Machine-readable reason on a Reject: an ISO 20022 ExternalStatusReason1Code
+ * value from the TAIP-4 code table. Only listed codes may be sent; a receiver
+ * skips a code it does not recognise.
+ *
+ * @see {@link https://github.com/TransactionAuthorizationProtocol/TAIPs/blob/main/TAIPs/taip-4.md | TAIP-4: Authorization Flow}
+ * @see {@link https://www.iso20022.org/catalogue-messages/additional-content-messages/external-code-sets | ISO 20022 External Code Sets}
+ */
+export type RejectCode =
+  /** InvalidCreditorAccountNumber: the rejecting agent does not hold the transaction's settlement address. */
+  | "AC03"
+  /** InconsistentWithEndCustomer: the party details do not match the rejecting agent's records for its customer, such as a beneficiary name that does not match the account holder. */
+  | "BE01"
+  /** InvalidDebtorAccountNumber: the originating side does not hold the source address the transaction names. */
+  | "AC02"
+  /** ClosedAccountNumber: the address is no longer in use. */
+  | "AC04"
+  /** IncorrectAgent: the rejecting agent is not a participant in this transaction. */
+  | "AGNT"
+  /** NotAllowedCurrency: the rejecting agent does not accept the asset. */
+  | "AM03"
+  /** RequestedByCustomer: the originator's customer asked to stop the transaction. */
+  | "CUST"
+  /** NotSpecifiedReasonAgentGenerated: the rejecting agent gives no reason. */
+  | "MS03"
+  /** TimeoutInstructedAgent: another agent did not answer the rejecting agent in time. */
+  | "AB06"
+  /** RegulatoryReason: a regulatory or compliance reason the rejecting agent does not describe further. */
+  | "RR04";
+
+/**
  * Rejection Message
  * Rejects a proposed transfer with a reason.
  *
@@ -1609,6 +1640,19 @@ export interface Reject extends TapMessageObject<"Reject"> {
    * Human readable explanation of why the transfer was rejected
    */
   reason?: string;
+
+  /**
+   * Optional machine-readable reasons for rejection, most important first
+   * What a receiving agent acts on; `reason` stays for people.
+   */
+  codes?: RejectCode[];
+
+  /**
+   * One machine-readable reason, from an agent on the earlier TAIP-4
+   * Read it as `codes` with that one entry.
+   * @deprecated Never send it; send `codes`.
+   */
+  code?: RejectCode;
 }
 
 /**

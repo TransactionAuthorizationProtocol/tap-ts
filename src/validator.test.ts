@@ -9,6 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { arbitraries } from './arbitraries';
+import type { Reject } from './tap';
 import {
   // Fundamental validators
   DIDSchema,
@@ -1311,5 +1312,57 @@ describe('Edge Cases and Error Handling', () => {
       expect(result.error.issues).toBeDefined();
       expect(result.error.issues.length).toBeGreaterThan(0);
     }
+  });
+});
+describe('Reject codes', () => {
+  const body = (extra: Record<string, unknown>) => ({
+    "@context": "https://tap.rsvp/schema/1.0",
+    "@type": "Reject",
+    reason: "Beneficiary name mismatch; Asset not supported",
+    ...extra,
+  });
+
+  it.each(["AC03", "BE01", "AC02", "AC04", "AGNT", "AM03", "CUST", "MS03", "AB06", "RR04"] as const)('accepts the listed ISO 20022 code %s', (code) => {
+    expect(RejectSchema.safeParse(body({ codes: [code] })).success).toBe(true);
+  });
+
+  it('accepts several codes, and a Reject without any', () => {
+    expect(RejectSchema.safeParse(body({ codes: ["BE01", "AM03"] })).success).toBe(true);
+    expect(RejectSchema.safeParse(body({})).success).toBe(true);
+  });
+
+  it('accepts a well-formed code it does not list, so a receiver can skip it', () => {
+    expect(RejectSchema.safeParse(body({ codes: ["BE01", "ZZ99"] })).success).toBe(true);
+  });
+
+  it('accepts a lone code from an agent on the earlier TAIP-4', () => {
+    expect(RejectSchema.safeParse(body({ code: "AC03" })).success).toBe(true);
+  });
+
+  it('rejects code sent next to codes', () => {
+    expect(RejectSchema.safeParse(body({ code: "BE01", codes: ["BE01", "AM03"] })).success).toBe(false);
+  });
+
+  it('rejects an empty, repeated or malformed codes list', () => {
+    for (const codes of [[], ["BE01", "BE01"], ["BE01", "asset-not-supported"], ["ac03"], ["AC003"], [""]]) {
+      expect(RejectSchema.safeParse(body({ codes })).success, JSON.stringify(codes)).toBe(false);
+    }
+  });
+
+  it('types codes to the listed values only', () => {
+    const ok: Reject = {
+      "@context": "https://tap.rsvp/schema/1.0",
+      "@type": "Reject",
+      reason: "Blockchain address is not ours",
+      codes: ["AC03"],
+    };
+    const bad: Reject = {
+      "@context": "https://tap.rsvp/schema/1.0",
+      "@type": "Reject",
+      reason: "r",
+      // @ts-expect-error — only codes in RejectCode may be sent
+      codes: ["AC99"],
+    };
+    expect([ok.codes, bad.codes]).toEqual([["AC03"], ["AC99"]]);
   });
 });

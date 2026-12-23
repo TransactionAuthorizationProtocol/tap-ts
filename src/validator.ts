@@ -263,8 +263,16 @@ export const SettleSchema = TapMessageObjectSchema.merge(z.object({
 export const RejectSchema = TapMessageObjectSchema.merge(z.object({
   "@type": z.literal("Reject"),
   reason: z.string(),
-  code: z.string().optional()
-}));
+  // Format only, not the RejectCode list: a receiver skips a code it does
+  // not recognise rather than refusing the message.
+  codes: z.array(z.string().regex(/^[A-Z0-9]{4}$/)).min(1)
+    .refine((c) => new Set(c).size === c.length, "codes must not repeat a code").optional(),
+  // From an agent on the earlier TAIP-4, which sent one code here.
+  code: z.string().regex(/^[A-Z0-9]{4}$/).optional()
+})).refine(
+  (b) => b.code === undefined || b.codes === undefined,
+  { message: "send codes only, not code next to it", path: ["code"] }
+);
 
 /** Cancel message body validator */
 export const CancelSchema = TapMessageObjectSchema.merge(z.object({
